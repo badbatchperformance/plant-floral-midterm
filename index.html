@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horticulture / Floriculture Midterm Study Guide</title>
+<style>
+  :root{
+    --bg:#f6f7f2; --card:#ffffff; --ink:#1f2a1f; --muted:#5d6b5d; --line:#dfe5d8;
+    --accent:#2f7d4f; --accent-soft:#e3f1e7; --bad:#c2412d; --bad-soft:#fbe9e5; --good:#2f7d4f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--accent);color:#fff;padding:18px 16px 14px}
+  header h1{margin:0;font-size:1.3rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+  .wrap{max-width:820px;margin:0 auto;padding:0 14px}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+  nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;border-radius:999px;font-size:.95rem;cursor:pointer;font-weight:600}
+  nav.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .decks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+  .decks label{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.85rem;cursor:pointer;user-select:none}
+  .decks input{accent-color:var(--accent)}
+  .decks .quick{border:none;background:none;color:var(--accent);font-weight:600;font-size:.85rem;cursor:pointer;padding:6px 4px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:.95rem;cursor:pointer;font-weight:600}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+
+  /* Flashcards */
+  .flip{perspective:1200px;margin:10px 0 12px;cursor:pointer}
+  .flip-inner{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 22px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .face.back{transform:rotateY(180deg);background:#fbfdf9}
+  .face .tag{position:absolute;top:12px;left:14px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .face .side{position:absolute;top:12px;right:14px;font-size:.75rem;color:var(--muted)}
+  .face .q{font-size:1.25rem;font-weight:600}
+  .face .a{font-size:1.2rem;font-weight:600;color:var(--accent)}
+  .face .note{margin-top:12px;font-size:.92rem;color:var(--muted);max-width:560px}
+  .star{background:none;border:none;font-size:1.4rem;cursor:pointer;color:#c9a227;padding:4px 8px}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0}
+  .progress > div{height:100%;background:var(--accent);width:0;transition:width .2s}
+
+  /* Learn / Test */
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:10px 0}
+  .qcard .tag{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .qcard h3{margin:6px 0 14px;font-size:1.15rem}
+  .choices{display:grid;gap:8px}
+  .choice{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font-size:1rem;cursor:pointer;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--good);background:var(--accent-soft)}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:12px;font-size:.95rem}
+  .feedback.ok{color:var(--good);font-weight:600}
+  .feedback.no{color:var(--bad);font-weight:600}
+  .typein{display:flex;gap:8px;margin-top:4px}
+  .typein input{flex:1;font-size:1rem;padding:11px 12px;border:2px solid var(--line);border-radius:10px}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:6px 0}
+  .stats b{color:var(--ink)}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+  .result .big{font-size:2.4rem;font-weight:800;color:var(--accent)}
+  .missed{text-align:left;margin-top:16px}
+  .missed li{margin-bottom:8px}
+
+  /* Study sheet */
+  .sheet h2{font-size:1.05rem;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--accent);color:var(--accent)}
+  .sheet dl{margin:0}
+  .sheet .item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+  .sheet dt{font-weight:600}
+  .sheet dd{margin:4px 0 0;color:var(--accent);font-weight:600}
+  .sheet dd .note{display:block;color:var(--muted);font-weight:400;font-size:.9rem;margin-top:3px}
+  .hide-ans dd{filter:blur(6px);cursor:pointer;transition:filter .15s}
+  .hide-ans dd.show{filter:none}
+  .tips{background:#fffbea;border:1px solid #efe1a6;border-radius:10px;padding:12px 14px;margin:8px 0 14px;font-size:.93rem}
+  .tips ul{margin:6px 0 0 18px;padding:0}
+  .wheel{display:flex;justify-content:center;margin:10px 0}
+  footer{margin:30px 0 40px;text-align:center;color:var(--muted);font-size:.82rem}
+  kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.8rem}
+  @media (max-width:560px){ .face .q{font-size:1.1rem} .face .a{font-size:1.08rem} .flip-inner{min-height:300px} }
+  @media print{ header,nav,.decks,.no-print{display:none!important} .panel{display:none!important} #sheet{display:block!important} .hide-ans dd{filter:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🌸 Horticulture / Floriculture Midterm</h1>
+    <p>Floral design + Plant cells, tissues &amp; organs. 112 cards.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="cards" aria-selected="true">Flashcards</button>
+    <button role="tab" data-tab="learn" aria-selected="false">Learn</button>
+    <button role="tab" data-tab="test" aria-selected="false">Practice Test</button>
+    <button role="tab" data-tab="sheet" aria-selected="false">Study Sheet</button>
+  </nav>
+
+  <div class="decks" id="decks"></div>
+
+  <!-- FLASHCARDS -->
+  <section class="panel active" id="cards">
+    <div class="row">
+      <span class="muted" id="fcCount"></span>
+      <span class="spacer"></span>
+      <label class="muted"><input type="checkbox" id="fcStarOnly"> ★ only</label>
+      <label class="muted"><input type="checkbox" id="fcAnsFirst"> Answer first</label>
+    </div>
+    <div class="progress"><div id="fcBar"></div></div>
+    <div class="flip" id="flip" tabindex="0" aria-live="polite">
+      <div class="flip-inner">
+        <div class="face front"><span class="tag" id="fcTagF"></span><span class="side">tap to flip</span><div class="q" id="fcFront"></div></div>
+        <div class="face back"><span class="tag" id="fcTagB"></span><span class="side">answer</span><div class="a" id="fcBack"></div><div class="note" id="fcNote"></div></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="fcPrev">← Prev</button>
+      <button class="star" id="fcStar" title="Star this card to review later">☆</button>
+      <span class="spacer"></span>
+      <button class="btn" id="fcShuffle">Shuffle</button>
+      <button class="btn primary" id="fcNext">Next →</button>
+    </div>
+    <p class="muted" style="margin-top:10px">Keys: <kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>S</kbd> star</p>
+  </section>
+
+  <!-- LEARN -->
+  <section class="panel" id="learn">
+    <p class="muted">Multiple choice. Miss one and it comes back until you get it right twice in a row.</p>
+    <div class="stats"><span>Mastered <b id="lnDone">0</b>/<b id="lnTotal">0</b></span><span>Correct <b id="lnRight">0</b></span><span>Missed <b id="lnWrong">0</b></span></div>
+    <div class="progress"><div id="lnBar"></div></div>
+    <div id="lnBox"></div>
+    <div class="row no-print"><button class="btn" id="lnRestart">Restart Learn</button></div>
+  </section>
+
+  <!-- TEST -->
+  <section class="panel" id="test">
+    <div id="tsSetup" class="qcard">
+      <h3>Practice Test</h3>
+      <p class="muted">Pick the sections above, then how many questions. You get your score and a list of what to review at the end.</p>
+      <div class="row">
+        <label>Questions:
+          <select id="tsN" style="font-size:1rem;padding:6px">
+            <option>10</option><option selected>25</option><option>50</option><option value="all">All</option>
+          </select>
+        </label>
+        <label>Type:
+          <select id="tsType" style="font-size:1rem;padding:6px">
+            <option value="mc" selected>Multiple choice</option>
+            <option value="mix">Mixed (MC + type the answer)</option>
+          </select>
+        </label>
+        <button class="btn primary" id="tsStart">Start test</button>
+      </div>
+    </div>
+    <div id="tsBox"></div>
+  </section>
+
+  <!-- STUDY SHEET -->
+  <section class="panel sheet" id="sheet">
+    <div class="row no-print">
+      <label class="muted"><input type="checkbox" id="shHide"> Hide answers (tap to reveal)</label>
+      <span class="spacer"></span>
+      <button class="btn" onclick="window.print()">Print</button>
+    </div>
+    <div class="tips">
+      <b>Memory tricks</b>
+      <ul>
+        <li><b>Xylem</b> = water goes <b>up</b> (one way). <b>Phloem</b> = <b>food</b> (sugar) goes <b>both ways</b>. "Phloem = Food" (both have an F sound).</li>
+        <li><b>Pistil</b> = female, <b>Stamen</b> = male ("stamen" has "men" in it).</li>
+        <li><b>Mono</b>cot = <b>one</b> seed leaf (corn, grass). <b>Di</b>cot = <b>two</b> (beans, sunflowers).</li>
+        <li>Ground tissue cells: <b>Par</b>enchyma = photosynthesis &amp; storage (thin walls), <b>Coll</b>enchyma = flexible, <b>Scler</b>enchyma = stiff (think "sclerosis" = hardening).</li>
+        <li>Markup: hard goods ×<b>2</b> (200%), soft goods ×<b>3–5</b> (300–500%). Flowers die, so they're marked up more.</li>
+        <li>Tropisms: <b>Photo</b> = light, <b>Gravi/Geo</b> = gravity, <b>Thigmo</b> = touch. Hormone = <b>auxin</b>.</li>
+      </ul>
+    </div>
+    <div id="shBody"></div>
+  </section>
+
+  <footer>Built from the class midterm study guides. Progress and ★ stars save on this device.</footer>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const DECKS = [
+  {id:"hist",  name:"History of Floral Design", guide:"Floral"},
+  {id:"mean",  name:"Flower Meanings", guide:"Floral"},
+  {id:"color", name:"Color Theory", guide:"Floral"},
+  {id:"map",   name:"Global Flower Map", guide:"Floral"},
+  {id:"forms", name:"Flower Forms", guide:"Floral"},
+  {id:"elem",  name:"Elements of Design", guide:"Floral"},
+  {id:"price", name:"Pricing", guide:"Floral"},
+  {id:"cells", name:"Cells", guide:"Plant"},
+  {id:"tiss",  name:"Tissues", guide:"Plant"},
+  {id:"roots", name:"Roots", guide:"Plant"},
+  {id:"stems", name:"Stems", guide:"Plant"},
+  {id:"leaves",name:"Leaves", guide:"Plant"},
+  {id:"flow",  name:"Flowers", guide:"Plant"},
+  {id:"trop",  name:"Responses & Adaptations", guide:"Plant"},
+  {id:"seeds", name:"Seeds", guide:"Plant"},
+];
+
+// [deck, question, answer, optional note]
+const RAW = [
+// ---- History of Floral Design
+["hist","Which group of people started our tradition of placing flowers at burial sites?","Romans"],
+["hist","Which group of people used wreaths as tributes to Olympians and military heroes?","Greeks"],
+["hist","Which group of people were responsible for topiaries?","Byzantines"],
+["hist","Which group of people were responsible for ikebana?","Japanese","Ikebana = the Japanese art of flower arranging."],
+["hist","When were Christmas wreaths introduced?","The Renaissance"],
+["hist","Which time period introduced the nosegay?","English Georgian period"],
+["hist","What is a nosegay also known as?","A tussie-mussie","A small, hand-held bouquet of flowers and herbs."],
+["hist","During which time period in the United States were flowers put in homes \"just because\"?","1950–1960"],
+
+// ---- Why Do Flowers Have Meaning
+["mean","What group of people associated roses with Aphrodite?","Greeks"],
+["mean","In China, peonies were associated with ______ and ______.","Wealth and honor"],
+["mean","What is the term for the \"language of flowers\"?","Floriography"],
+["mean","What does a red rose symbolize?","Love and romance"],
+["mean","Why did people in the Victorian era use flowers to communicate?","To send feelings and messages they couldn't openly say in words","Victorian manners were strict, so flowers carried the message."],
+
+// ---- Color Theory
+["color","What are the primary colors?","Red, blue, yellow"],
+["color","What are the secondary colors?","Violet, green, orange","Made by mixing two primaries."],
+["color","What are intermediate (tertiary) colors?","A primary mixed with the secondary next to it","Red-orange, yellow-orange, yellow-green, blue-green, blue-violet, red-violet."],
+["color","What is hue?","The name of a color","Example: red, blue, yellow-green."],
+["color","What does a monochromatic color harmony use?","Different shades and tints of ONE color","Example: light pink, pink, and dark red roses."],
+["color","Which colors are considered neutral in flowers?","White, green, brown, gray, and black"],
+["color","What is an analogous color harmony? Give an example.","Colors next to each other on the color wheel","Example: yellow, yellow-orange, and orange."],
+["color","What is a complementary color scheme? Give an example.","Two colors directly opposite each other on the color wheel","Examples: red & green, blue & orange, yellow & violet."],
+["color","What is a split complementary color scheme? Give an example.","One color paired with the two colors on either side of its opposite","Example: yellow + red-violet + blue-violet (yellow's opposite is violet, so use the colors on each side of violet)."],
+
+// ---- Global Flower Map
+["map","What are the top 6 flower exporting countries in the world?","Netherlands, Colombia, Ecuador, Kenya, Ethiopia, China"],
+["map","What are Colombia's top flowers that are grown?","Roses, carnations, chrysanthemums, and hydrangeas"],
+["map","How does the elevation in Colombia help with flower quality and color?","High elevation gives cooler temperatures and strong sunlight"],
+["map","What are the major flowers grown in Ecuador?","Roses, carnations, chrysanthemums, and lilies"],
+["map","How does Ecuador's location close to the equator affect production?","It gets consistent daylight and temperature all year"],
+["map","Why is Ecuador a top supplier for Valentine's Day?","Its climate and high altitude"],
+["map","What are the major flowers grown in the Netherlands?","Tulips, orchids, and spring bulbs"],
+["map","How does the Netherlands use technology to be successful?","Greenhouses, irrigation, climate control, and automated flower distribution systems"],
+["map","What are the major flowers grown in Kenya?","Roses, carnations, alstroemeria, and lilies"],
+["map","What are some sustainability issues Kenya's flower farms face?","Water shortages, pesticide pollution, and environmental damage"],
+
+// ---- Flower Forms
+["forms","Line flowers determine the ______ or ______ of the design.","Height or width (they make the framework)","Examples: stock and snapdragons."],
+["forms","Give 2 examples of line flowers.","Stock and snapdragons"],
+["forms","Mass flowers add ______, depth, and ______ weight to an arrangement.","Mass and visual weight","Examples: hydrangea and peony."],
+["forms","Give 2 examples of mass flowers.","Hydrangea and peony"],
+["forms","Form flowers have distinct and unusual ______.","Shapes","Examples: orchid and lily."],
+["forms","Give 2 examples of form flowers.","Orchid and lily"],
+["forms","Filler flowers add the ______ touches to a design by filling in ______ space.","Finishing touches; empty (negative) space","Examples: wax flower and baby's breath."],
+["forms","Give 2 examples of filler flowers.","Wax flower and baby's breath"],
+["forms","Foliage can be linear, ______, form, or filler.","Mass"],
+["forms","Foliage is another name for ______.","Greenery"],
+
+// ---- Elements of Design
+["elem","What does \"line\" do in floral design?","Guides the viewer's eye through the arrangement and creates direction and movement"],
+["elem","What is \"form\" in floral design?","The overall 3-dimensional shape of the arrangement"],
+["elem","What is \"space\" in floral design?","The area within and around the arrangement"],
+["elem","What is positive space?","Space taken up by flowers and other materials"],
+["elem","What is negative space?","Empty space between and around the materials"],
+["elem","Which element of design evokes memories and sensory enjoyment?","Fragrance"],
+
+// ---- Pricing
+["price","What are hard goods? Give examples.","Non-perishable supplies: vases, ribbons, floral foam, and containers"],
+["price","What are soft goods? Give examples.","Perishable items: fresh flowers and greenery"],
+["price","What is cost vs. price?","Cost = what the florist pays. Price = what the customer pays."],
+["price","What is markup?","The amount added to the wholesale cost"],
+["price","Which type of good is marked up more: hard goods or soft goods?","Soft goods","They're perishable, so the florist takes more risk."],
+["price","Hard goods are typically marked up ____%.","200%","Wholesale cost × 2."],
+["price","Soft goods are typically marked up between ____% and ____%.","300% and 500%","Wholesale cost × 3 to × 5."],
+["price","What is labor?","The human effort (time and work) needed to create an arrangement"],
+["price","An arrangement costs $35 wholesale with a 3× markup and 6% tax. What is the total?","$111.30","Step 1: $35 × 3 = $105. Step 2: tax = $105 × 0.06 = $6.30. Step 3: $105 + $6.30 = $111.30."],
+
+// ---- Cells
+["cells","What 3 unique features do plant cells have that animal cells do not?","Cell wall, chloroplasts, and a large central vacuole"],
+["cells","What is the cell wall?","A rigid outer layer around the plant cell"],
+["cells","What does the cell wall prevent a cell from doing?","Bursting"],
+["cells","What does the central vacuole do?","Stores water and nutrients"],
+["cells","What kind of pressure does the central vacuole maintain?","Turgor pressure","Keeps the plant firm. Low turgor pressure = wilting."],
+["cells","What is the job of the chloroplasts?","Perform photosynthesis"],
+
+// ---- Tissues
+["tiss","What are the 4 main types of plant tissue?","Meristematic, dermal, ground, and vascular"],
+["tiss","Where are meristematic tissues found?","Roots, shoots, and stems (where growth happens)"],
+["tiss","Apical meristems help plants grow ______ and roots grow ______.","Taller; deeper"],
+["tiss","Lateral meristems help plants grow ______.","Thicker"],
+["tiss","Dermal tissues form the outer ______ covering of plants.","Protective layer"],
+["tiss","The upper layer of the leaf, which acts like the plant's skin, is the ______. How thick is it?","Epidermis; one cell thick"],
+["tiss","What is the job of the waxy cuticle?","Prevents water loss"],
+["tiss","What is the job of the guard cells?","Open and close the stomata"],
+["tiss","What are ground tissues?","Tissues for storage, support, and photosynthesis"],
+["tiss","What 3 types of cells are found in ground tissue?","Parenchyma, collenchyma, and sclerenchyma"],
+["tiss","Which cells are flexible, for growing plant parts?","Collenchyma"],
+["tiss","Which cells have thick, rigid walls for structural support?","Sclerenchyma"],
+["tiss","Which cells have thin walls and do photosynthesis and storage?","Parenchyma"],
+["tiss","What are the 2 main types of vascular tissue?","Xylem and phloem"],
+["tiss","What does xylem transport?","Water (and dissolved minerals), up from the roots"],
+["tiss","What is transpiration?","Water loss through the leaves"],
+["tiss","What does phloem transport, and which direction does it move?","Sugars (food); it moves in both directions"],
+["tiss","How do the 4 tissues work together to keep plants alive?","They protect, support, and transport materials"],
+
+// ---- Roots
+["roots","What are the 3 jobs of the roots?","Absorb water, absorb nutrients, and anchor the plant"],
+["roots","What are the 2 main types of root systems?","Taproot and fibrous root"],
+["roots","Describe a taproot and give an example.","One large main root; example: carrot","Draw it as one thick root going straight down with small roots off the side."],
+["roots","Describe fibrous roots and give an example.","Lots of thin roots; example: grass","Draw it as a tangled clump of thin roots spreading out near the surface."],
+["roots","Taproots provide ______ and access to ______.","Strong anchoring; deep water sources"],
+["roots","Fibrous roots are highly effective at ______ from ______.","Absorbing water from the soil surface"],
+["roots","Root growth occurs at the ______.","Root tips"],
+
+// ---- Stems
+["stems","What are herbaceous stems?","Soft, green stems"],
+["stems","What are woody stems?","Hard, woody stems","Example: tree trunks and branches."],
+["stems","What are the 3 key functions of stems?","Support, transport, and storage"],
+["stems","What is the difference between primary and secondary growth in the stem?","Primary growth adds length; secondary growth adds thickness"],
+
+// ---- Leaves
+["leaves","What is the main job of the leaf?","Make food (photosynthesis)"],
+["leaves","How is the leaf's flat design beneficial?","It captures more sunlight"],
+["leaves","The outer layer of the leaf with a waxy coating is the ______.","Cuticle"],
+["leaves","The middle layer of the leaf, where palisade and spongy cells are found, is the ______.","Mesophyll"],
+["leaves","The underside of the leaf contains ______, tiny pores that control gas exchange.","Stomata"],
+["leaves","What are adaptations of desert leaves?","Small leaves, spines, and thick coatings to save water"],
+["leaves","What are adaptations of rainforest leaves?","Waxy leaves with drip tips","Drip tips let heavy rain run off."],
+
+// ---- Flowers
+["flow","The female reproductive organs of the flowering plant are known as the ______.","Pistils"],
+["flow","The male reproductive organs of the flowering plant are known as the ______.","Stamens"],
+["flow","What is pollination?","The transfer of pollen to the stigma"],
+["flow","What are the 2 types of pollination and how are they different?","Self-pollination happens within the same plant; cross-pollination happens between different plants"],
+["flow","What develops from fertilized ovaries?","Fruits"],
+
+// ---- Responses & Adaptations
+["trop","What is a tropism?","A plant's growth response to a stimulus"],
+["trop","What are the 3 main types of tropisms?","Phototropism, gravitropism, and thigmotropism"],
+["trop","A positive tropism is when growth is ______ a stimulus.","Toward"],
+["trop","A negative tropism is when growth is ______ from a stimulus.","Away"],
+["trop","What hormone regulates tropisms?","Auxin"],
+["trop","Gravitropism is the response to ______. Another word for this is ______.","Gravity; geotropism"],
+["trop","Phototropism is when plants bend toward the ______.","Light"],
+["trop","Thigmotropism is when plants respond to ______ stimuli, like ______ and ______.","Mechanical stimuli, like touch and wind","Example: vines curling around a fence."],
+["trop","What is special about a sunflower?","It follows the sun and has a deep root system"],
+
+// ---- Seeds
+["seeds","What are the 3 main parts of a seed?","Embryo, endosperm, and seed coat"],
+["seeds","What part of the embryo becomes the root?","Radicle"],
+["seeds","What are cotyledons?","Seed leaves that store or absorb nutrients"],
+["seeds","How are monocots and dicots different?","Monocots have ONE cotyledon (corn, grasses). Dicots have TWO cotyledons (beans, sunflowers)."],
+["seeds","What 3 things do seeds need to germinate?","Water, oxygen, and the right temperature"],
+["seeds","What are 3 ways seeds are dispersed?","Wind, animals, and water/mechanical"],
+];
+
+const CARDS = RAW.map((r,i)=>({id:i, deck:r[0], q:r[1], a:r[2], note:r[3]||""}));
+document.querySelector("header p").textContent = `Floral design + Plant cells, tissues & organs · ${CARDS.length} cards`;
+
+/* ---------- STORAGE ---------- */
+const LS = {
+  get(k,d){ try{ const v = localStorage.getItem("hfm_"+k); return v? JSON.parse(v): d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("hfm_"+k, JSON.stringify(v)); }catch(e){} }
+};
+let stars = new Set(LS.get("stars", []));
+let selected = new Set(LS.get("decks", DECKS.map(d=>d.id)));
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const deckName = id => DECKS.find(d=>d.id===id).name;
+const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pool = () => CARDS.filter(c=>selected.has(c.deck));
+
+function distractors(card, n=3){
+  const norm = s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+  const used = new Set([norm(card.a)]);
+  const out = [];
+  const tryFrom = list => { for(const c of shuffle(list)){ const k=norm(c.a); if(!used.has(k)){ used.add(k); out.push(c.a); if(out.length>=n) return; } } };
+  tryFrom(CARDS.filter(c=>c.deck===card.deck && c.id!==card.id));
+  if(out.length<n){
+    const sameGuide = DECKS.find(d=>d.id===card.deck).guide;
+    tryFrom(CARDS.filter(c=>DECKS.find(d=>d.id===c.deck).guide===sameGuide && c.deck!==card.deck));
+  }
+  return out.slice(0,n);
+}
+
+/* ---------- DECK PICKER ---------- */
+function renderDecks(){
+  const box = $("#decks");
+  box.innerHTML = "";
+  const mk = (txt, fn) => { const b=document.createElement("button"); b.className="quick"; b.textContent=txt; b.onclick=fn; box.appendChild(b); };
+  mk("All", ()=>{ selected=new Set(DECKS.map(d=>d.id)); saveDecks(); });
+  mk("Floral only", ()=>{ selected=new Set(DECKS.filter(d=>d.guide==="Floral").map(d=>d.id)); saveDecks(); });
+  mk("Plant only", ()=>{ selected=new Set(DECKS.filter(d=>d.guide==="Plant").map(d=>d.id)); saveDecks(); });
+  DECKS.forEach(d=>{
+    const n = CARDS.filter(c=>c.deck===d.id).length;
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" ${selected.has(d.id)?"checked":""}> ${esc(d.name)} <span class="muted">(${n})</span>`;
+    l.querySelector("input").onchange = e => { e.target.checked? selected.add(d.id): selected.delete(d.id); saveDecks(); };
+    box.appendChild(l);
+  });
+}
+function saveDecks(){ LS.set("decks",[...selected]); renderDecks(); fcReset(); lnReset(); renderSheet(); tsShowSetup(); }
+
+/* ---------- TABS ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected", x===b));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id===b.dataset.tab));
+    location.hash = b.dataset.tab;
+  };
+});
+
+/* ---------- FLASHCARDS ---------- */
+let fcList=[], fcI=0;
+function fcReset(shuf=false){
+  let list = pool();
+  if($("#fcStarOnly").checked) list = list.filter(c=>stars.has(c.id));
+  fcList = shuf? shuffle(list): list; fcI=0; fcShow();
+}
+function fcShow(){
+  const flip=$("#flip"); flip.classList.remove("flipped");
+  if(!fcList.length){ $("#fcFront").textContent = $("#fcStarOnly").checked? "No starred cards yet. Tap ☆ on a card to save it." : "Pick at least one section above."; $("#fcBack").textContent=""; $("#fcNote").textContent=""; $("#fcCount").textContent="0 cards"; $("#fcBar").style.width="0"; $("#fcTagF").textContent=$("#fcTagB").textContent=""; return; }
+  const c = fcList[fcI];
+  const ansFirst = $("#fcAnsFirst").checked;
+  setTimeout(()=>{
+    $("#fcFront").textContent = ansFirst? c.a : c.q;
+    $("#fcBack").textContent = ansFirst? c.q : c.a;
+    $("#fcNote").textContent = ansFirst? "" : c.note;
+  }, 120);
+  $("#fcTagF").textContent = $("#fcTagB").textContent = deckName(c.deck);
+  $("#fcCount").textContent = `Card ${fcI+1} of ${fcList.length}`;
+  $("#fcBar").style.width = ((fcI+1)/fcList.length*100)+"%";
+  $("#fcStar").textContent = stars.has(c.id)? "★":"☆";
+  $("#fcPrev").disabled = fcI===0;
+}
+function fcFlip(){ if(fcList.length) $("#flip").classList.toggle("flipped"); }
+function fcMove(d){ if(!fcList.length) return; fcI=Math.max(0,Math.min(fcList.length-1,fcI+d)); fcShow(); }
+function fcToggleStar(){ const c=fcList[fcI]; if(!c) return; stars.has(c.id)? stars.delete(c.id): stars.add(c.id); LS.set("stars",[...stars]); $("#fcStar").textContent = stars.has(c.id)? "★":"☆"; }
+$("#flip").onclick = fcFlip;
+$("#fcPrev").onclick = ()=>fcMove(-1);
+$("#fcNext").onclick = ()=>{ if(fcI===fcList.length-1){ fcI=0; fcShow(); } else fcMove(1); };
+$("#fcShuffle").onclick = ()=>fcReset(true);
+$("#fcStar").onclick = fcToggleStar;
+$("#fcStarOnly").onchange = ()=>fcReset();
+$("#fcAnsFirst").onchange = fcShow;
+document.addEventListener("keydown", e=>{
+  if(!$("#cards").classList.contains("active") || e.target.tagName==="INPUT" || e.target.tagName==="SELECT") return;
+  if(e.key===" "){ e.preventDefault(); fcFlip(); }
+  else if(e.key==="ArrowRight") fcMove(1);
+  else if(e.key==="ArrowLeft") fcMove(-1);
+  else if(e.key.toLowerCase()==="s") fcToggleStar();
+});
+
+/* ---------- LEARN ---------- */
+let ln = null;
+function lnReset(){
+  const ids = shuffle(pool()).map(c=>c.id);
+  ln = { queue: ids, streak:{}, done:new Set(), right:0, wrong:0, total:ids.length };
+  lnNext();
+}
+function lnStats(){
+  $("#lnDone").textContent=ln.done.size; $("#lnTotal").textContent=ln.total;
+  $("#lnRight").textContent=ln.right; $("#lnWrong").textContent=ln.wrong;
+  $("#lnBar").style.width = ln.total? (ln.done.size/ln.total*100)+"%" : "0";
+}
+function lnNext(){
+  lnStats();
+  const box=$("#lnBox");
+  if(!ln.total){ box.innerHTML = `<div class="qcard"><p>Pick at least one section above.</p></div>`; return; }
+  if(!ln.queue.length){ box.innerHTML = `<div class="result"><div class="big">🎉 Done!</div><p>You mastered all ${ln.total} cards in these sections. ${ln.wrong} misses along the way.</p><p class="muted">Now try the Practice Test.</p></div>`; return; }
+  const c = CARDS[ln.queue[0]];
+  const opts = shuffle([c.a, ...distractors(c)]);
+  box.innerHTML = `<div class="qcard"><div class="tag">${esc(deckName(c.deck))}</div><h3>${esc(c.q)}</h3><div class="choices">${opts.map(o=>`<button class="choice">${esc(o)}</button>`).join("")}</div><div class="feedback" id="lnFb"></div></div>`;
+  box.querySelectorAll(".choice").forEach((b,i)=>{
+    b.onclick = ()=>{
+      const ok = opts[i]===c.a;
+      box.querySelectorAll(".choice").forEach((x,j)=>{ x.disabled=true; if(opts[j]===c.a) x.classList.add("right"); });
+      ln.queue.shift();
+      if(ok){
+        ln.right++; ln.streak[c.id]=(ln.streak[c.id]||0)+1;
+        const needed = ln.missedOnce && ln.missedOnce.has(c.id) ? 2 : 1;
+        if(ln.streak[c.id]>=needed){ ln.done.add(c.id); }
+        else { ln.queue.splice(Math.min(ln.queue.length, 4), 0, c.id); }
+        $("#lnFb").className="feedback ok"; $("#lnFb").innerHTML = "Correct!" + (c.note? ` <span class="muted" style="font-weight:400">${esc(c.note)}</span>`:"");
+      }else{
+        b.classList.add("wrong"); ln.wrong++; ln.streak[c.id]=0;
+        ln.missedOnce = ln.missedOnce || new Set(); ln.missedOnce.add(c.id);
+        ln.queue.splice(Math.min(ln.queue.length, 3), 0, c.id);
+        $("#lnFb").className="feedback no"; $("#lnFb").innerHTML = `Answer: ${esc(c.a)}` + (c.note? `<br><span class="muted" style="font-weight:400">${esc(c.note)}</span>`:"") + `<br><span class="muted" style="font-weight:400">This one will come back.</span>`;
+      }
+      lnStats();
+      const nx=document.createElement("button"); nx.className="btn primary"; nx.textContent="Continue →"; nx.style.marginTop="12px";
+      nx.onclick=lnNext; box.querySelector(".qcard").appendChild(nx); nx.focus();
+    };
+  });
+}
+$("#lnRestart").onclick = lnReset;
+
+/* ---------- TEST ---------- */
+let ts=null;
+function tsShowSetup(){ $("#tsSetup").style.display="block"; $("#tsBox").innerHTML=""; ts=null; }
+function normAns(s){ return s.toLowerCase().replace(/\band\b|\bthe\b|\ba\b|\ban\b/g," ").replace(/[^a-z0-9%$.]/g,""); }
+function typedOk(input, card){
+  const a = normAns(input); if(!a) return false;
+  const full = normAns(card.a);
+  if(a===full) return true;
+  // accept if every key word of the answer (before any ';' or '(') is present
+  const core = card.a.split(/[;(]/)[0].toLowerCase().replace(/\b(and|the|a|an|or|of|to|from|it|its)\b/g," ").split(/[^a-z0-9%$.]+/).filter(w=>w.length>2);
+  const inp = input.toLowerCase();
+  const hits = core.filter(w=>inp.includes(w.replace(/s$/,""))).length;
+  return core.length>0 && hits/core.length>=0.75;
+}
+$("#tsStart").onclick = ()=>{
+  const p = pool(); if(!p.length){ alertBox(); return; }
+  const nv=$("#tsN").value; const n = nv==="all"? p.length : Math.min(+nv, p.length);
+  const qs = shuffle(p).slice(0,n);
+  const type = $("#tsType").value;
+  // typed answers only for short answers
+  ts = { qs: qs.map(c=>({c, typed: type==="mix" && c.a.length<=40 && Math.random()<0.4})), i:0, score:0, missed:[] };
+  $("#tsSetup").style.display="none"; tsQ();
+};
+function alertBox(){ $("#tsBox").innerHTML = `<div class="qcard"><p>Pick at least one section above.</p></div>`; }
+function tsQ(){
+  const box=$("#tsBox");
+  if(ts.i>=ts.qs.length){
+    const pct = Math.round(ts.score/ts.qs.length*100);
+    box.innerHTML = `<div class="result"><div class="big">${pct}%</div><p>${ts.score} / ${ts.qs.length} correct</p>
+      ${ts.missed.length? `<div class="missed"><b>Review these:</b><ol>${ts.missed.map(c=>`<li>${esc(c.q)}<br><span style="color:var(--accent);font-weight:600">${esc(c.a)}</span></li>`).join("")}</ol>
+      <button class="btn" id="tsStarMissed">★ Star all missed for flashcards</button></div>` : "<p>Perfect score! 🌟</p>"}
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="tsAgain">New test</button></div></div>`;
+    $("#tsAgain").onclick = tsShowSetup;
+    const sm=$("#tsStarMissed"); if(sm) sm.onclick=()=>{ ts.missed.forEach(c=>stars.add(c.id)); LS.set("stars",[...stars]); sm.textContent="Starred ✓"; sm.disabled=true; };
+    return;
+  }
+  const {c, typed} = ts.qs[ts.i];
+  const head = `<div class="stats"><span>Question <b>${ts.i+1}</b> of <b>${ts.qs.length}</b></span><span>Score <b>${ts.score}</b></span></div><div class="progress"><div style="width:${ts.i/ts.qs.length*100}%"></div></div>`;
+  const after = (ok)=>{
+    if(ok) ts.score++; else ts.missed.push(c);
+    const fb=$("#tsFb"); fb.className = "feedback "+(ok?"ok":"no");
+    fb.innerHTML = ok? "Correct!" : `Answer: ${esc(c.a)}` + (c.note? `<br><span class="muted" style="font-weight:400">${esc(c.note)}</span>`:"");
+    const nx=document.createElement("button"); nx.className="btn primary"; nx.textContent = ts.i===ts.qs.length-1? "See score →":"Next →"; nx.style.marginTop="12px";
+    nx.onclick=()=>{ ts.i++; tsQ(); }; box.querySelector(".qcard").appendChild(nx); nx.focus();
+  };
+  if(typed){
+    box.innerHTML = head + `<div class="qcard"><div class="tag">${esc(deckName(c.deck))} · type the answer</div><h3>${esc(c.q)}</h3>
+      <form class="typein" id="tsForm"><input id="tsIn" autocomplete="off" placeholder="Type your answer"><button class="btn primary">Check</button></form>
+      <div class="feedback" id="tsFb"></div></div>`;
+    $("#tsIn").focus();
+    $("#tsForm").onsubmit = e=>{
+      e.preventDefault(); const v=$("#tsIn").value; $("#tsIn").disabled=true; e.target.querySelector("button").disabled=true;
+      const ok = typedOk(v,c);
+      after(ok);
+      if(!ok){ const o=document.createElement("button"); o.className="btn"; o.textContent="I was right (count it)"; o.style.margin="12px 0 0 8px";
+        o.onclick=()=>{ ts.score++; ts.missed.pop(); o.remove(); $("#tsFb").className="feedback ok"; $("#tsFb").textContent="Counted as correct."; };
+        box.querySelector(".qcard").appendChild(o); }
+    };
+  } else {
+    const opts = shuffle([c.a, ...distractors(c)]);
+    box.innerHTML = head + `<div class="qcard"><div class="tag">${esc(deckName(c.deck))}</div><h3>${esc(c.q)}</h3><div class="choices">${opts.map(o=>`<button class="choice">${esc(o)}</button>`).join("")}</div><div class="feedback" id="tsFb"></div></div>`;
+    box.querySelectorAll(".choice").forEach((b,i)=>{
+      b.onclick=()=>{
+        box.querySelectorAll(".choice").forEach((x,j)=>{ x.disabled=true; if(opts[j]===c.a) x.classList.add("right"); });
+        const ok = opts[i]===c.a; if(!ok) b.classList.add("wrong");
+        after(ok);
+      };
+    });
+  }
+}
+
+/* ---------- STUDY SHEET ---------- */
+const WHEEL = (()=>{
+  const cols = [["Red","#e53935","P"],["Red-Orange","#f4511e","I"],["Orange","#fb8c00","S"],["Yellow-Orange","#ffb300","I"],["Yellow","#fdd835","P"],["Yellow-Green","#9ccc65","I"],["Green","#43a047","S"],["Blue-Green","#00897b","I"],["Blue","#1e88e5","P"],["Blue-Violet","#5e35b1","I"],["Violet","#8e24aa","S"],["Red-Violet","#c2185b","I"]];
+  const cx=150, cy=150, r=110; let s="";
+  cols.forEach((c,i)=>{
+    const a0=(i*30-105)*Math.PI/180, a1=((i+1)*30-105)*Math.PI/180;
+    const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${c[1]}" stroke="#fff" stroke-width="2"/>`;
+    const am=((i+.5)*30-105)*Math.PI/180, lr=r+22;
+    const lx=cx+lr*Math.cos(am), ly=cy+lr*Math.sin(am);
+    s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#333">${c[0]}</text>`;
+    const mr=r*0.62, mx=cx+mr*Math.cos(am), my=cy+mr*Math.sin(am);
+    s+=`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#fff">${c[2]}</text>`;
+  });
+  return `<div class="wheel"><svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Color wheel">${s}</svg></div><p class="muted" style="text-align:center;margin-top:-4px">P = primary · S = secondary · I = intermediate (tertiary). Opposites are complementary.</p>`;
+})();
+function renderSheet(){
+  const body=$("#shBody"); let h="";
+  let lastGuide="";
+  DECKS.filter(d=>selected.has(d.id)).forEach(d=>{
+    if(d.guide!==lastGuide){ h+=`<h2 style="font-size:1.25rem;border:none;color:var(--ink);margin-top:26px">${d.guide==="Floral"?"Floral Design Midterm Guide":"Plant Cells, Tissues &amp; Organs Guide"}</h2>`; lastGuide=d.guide; }
+    h+=`<h2>${esc(d.name)}</h2>`;
+    if(d.id==="color") h+=WHEEL;
+    h+=`<dl>`+CARDS.filter(c=>c.deck===d.id).map(c=>`<div class="item"><dt>${esc(c.q)}</dt><dd>${esc(c.a)}${c.note?`<span class="note">${esc(c.note)}</span>`:""}</dd></div>`).join("")+`</dl>`;
+  });
+  body.innerHTML = h || `<p class="muted">Pick at least one section above.</p>`;
+  body.querySelectorAll("dd").forEach(dd=>dd.onclick=()=>dd.classList.toggle("show"));
+}
+$("#shHide").onchange = e => $("#sheet").classList.toggle("hide-ans", e.target.checked);
+
+/* ---------- INIT ---------- */
+renderDecks(); fcReset(); lnReset(); renderSheet();
+const start = location.hash.slice(1);
+if(["cards","learn","test","sheet"].includes(start)) document.querySelector(`nav.tabs button[data-tab="${start}"]`).click();
+</script>
+</body>
+</html>
