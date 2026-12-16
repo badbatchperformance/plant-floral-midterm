@@ -458,15 +458,15 @@ function fcReset(shuf=false){
   fcList = shuf? shuffle(list): list; fcI=0; fcShow();
 }
 function fcShow(){
-  const flip=$("#flip"); flip.classList.remove("flipped");
+  const flip=$("#flip"); const wasFlipped=flip.classList.contains("flipped"); flip.classList.remove("flipped");
   if(!fcList.length){ $("#fcFront").textContent = $("#fcStarOnly").checked? "No starred cards yet. Tap ☆ on a card to save it." : "Pick at least one section above."; $("#fcBack").textContent=""; $("#fcNote").textContent=""; $("#fcCount").textContent="0 cards"; $("#fcBar").style.width="0"; $("#fcTagF").textContent=$("#fcTagB").textContent=""; return; }
   const c = fcList[fcI];
   const ansFirst = $("#fcAnsFirst").checked;
-  setTimeout(()=>{
+  const put=()=>{
     $("#fcFront").textContent = ansFirst? c.a : c.q;
     $("#fcBack").textContent = ansFirst? c.q : c.a;
     $("#fcNote").textContent = ansFirst? "" : c.note;
-  }, 120);
+  }; wasFlipped? setTimeout(put,120): put();
   $("#fcTagF").textContent = $("#fcTagB").textContent = deckName(c.deck);
   $("#fcCount").textContent = `Card ${fcI+1} of ${fcList.length}`;
   $("#fcBar").style.width = ((fcI+1)/fcList.length*100)+"%";
